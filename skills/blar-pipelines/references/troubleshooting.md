@@ -47,6 +47,8 @@ A refusal means nothing was changed. Fix the cause and call again; never repeat 
 | Healthy accounts read as at risk | A stage's milestones take longer than its `at_risk_days` | Move or lighten the milestone, or raise the stage's thresholds |
 | Accounts stall in one stage | `get_condition_completion` with `stage`; `get_nudge_funnel` by milestone | Lower a threshold or offer an alternative (`blar-milestones`). Making a milestone optional only lets contacts decline it; it still holds until they do |
 | A new milestone never shows on an account | The account already left that stage; or the milestone's event has `counts_for_milestones` false | By design for stages left; otherwise `blar-events` |
+| Contacts completed the pipeline right after the first stages | `setup_get_milestone` on the later stages' milestones: no conditions, or events no feature they hold owns | A stage with nothing that applies is passed through. Those contacts do not come back; fix the milestones before more enter |
+| An automation never starts for this pipeline's accounts | It is not the primary | Automations run on the primary only; use a fixed message or the milestone's description instead |
 | Pending features stayed pending after `publish_all` | `setup_publish` never publishes features | `publish_feature` for each |
 | `setup_publish` returns boards still pending | They belong to pipelines you did not name | Leave them, unless the user asks for them |
 | `setup_publish` is refused naming a milestone | Its `publish_blockers` in `setup_get_pending_changes` | Fix the blocker, publish again |

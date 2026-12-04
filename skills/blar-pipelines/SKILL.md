@@ -1,6 +1,6 @@
 ---
 name: blar-pipelines
-description: Designs, builds and publishes activation pipelines through the Blar connector. Use when asked to "create a pipeline", "set up activation", "build the onboarding journey", "add a free trial pipeline", "change what starts or ends the pipeline", "change the stages or time limits", "publish the setup", "discard the draft", or in Spanish "crear un pipeline", "armar el pipeline de activación", "publicar los cambios". Covers entry and exit events, stages, time limits, the draft and publish cycle, and the order in which to build events, milestones and messages.
+description: Designs, builds and publishes activation pipelines through the Blar connector. Use when asked to "create a pipeline", "set up activation", "build the onboarding journey", "add a free trial pipeline", "change what starts or ends the pipeline", "change the stages or time limits", "publish the setup", "discard the draft", "build this pipeline from our spreadsheet", "onboarding for an add-on", or in Spanish "crear un pipeline", "armar el pipeline de activación", "crear este pipeline desde la planilla", "pipeline para un módulo adicional", "publicar los cambios". Covers entry and exit events, stages, mapping a company's own plan to Blar's stages, add-ons, time limits, the draft and publish cycle, what the connector cannot do, and the order in which to build events, milestones and messages.
 ---
 
 # Blar pipelines
@@ -107,6 +107,22 @@ Ask in one message and wait for the answers. Never choose these on the company's
 | `core_value` | Do they use it enough to keep it? | The core action at the count that predicts staying |
 | `repeat_value` | Is it a habit? | The core action kept up, a second feature adopted |
 
+**When the user brings a plan of their own** (a spreadsheet, a slide, a list of columns), map it
+before building and show the mapping:
+
+1. Sort each step into one of three kinds. Something the contact does in the product is a tracked
+   milestone. Something Blar says or asks is a fixed message or a form. Something the company's
+   team does (a call, a review, a check on their side) is a task, not a milestone: leave it out of
+   the board and tell the user, see Hand off. Follow the user's own marking (colors, owners);
+   ask about any step it leaves unmarked rather than guessing.
+2. Put each column's milestones in Blar's stages by what they prove, using the table above, not
+   by the column's position. The five stages are fixed and keep their names; a column whose steps
+   are all the team's own, or that is empty, gets no stage.
+3. Spread the milestones so no stage holds more than three required ones. A long "follow-up"
+   column usually splits into `first_value`, `core_value` and `repeat_value`.
+4. Columns that mean pausing an account (stand by, on hold, blocked) are not stages: an account is
+   paused from Blar's dashboard.
+
 ### 3. Decide how it is personalized
 
 Ask whether everyone gets the same pipeline. When they do not, pick the mechanism from this table
@@ -119,7 +135,12 @@ and set it up before building the board.
 | Country | Countries on the pipeline or on a placement | `countries`, `excluded_countries` |
 | Product | A placement or feature for one product | `audience.project_id` |
 | What they bought (plan) | The account's plan and its features | Hand off: plans are managed in Blar's dashboard |
+| An add-on the account bought | A pipeline of its own that starts on the purchase, and a feature for the add-on that owns its events. The contacts must hold that feature: give it to their roles, or to the plans that include the add-on | `setup_create_pipeline`; `replace_feature_event_types`; `setup_replace_role_features` |
 | An answer they give | A variant board routed by a form answer | Hand off: Blar's dashboard |
+
+A contact holds the features of their role (and its parent), of their account's plan, and any granted
+to them, together. A contact with neither a role nor a plan holds every published feature. A
+feature no role or plan holds reaches only those contacts.
 
 `setup_create_role`, `setup_update_role`, `setup_replace_role_features`, `setup_create_segment` and
 `setup_update_segment` are live at once, with no draft. `setup_replace_role_features` changes the
@@ -133,10 +154,16 @@ product should send" in `blar-events`.
 Follow `blar-events` before building anything else. A milestone on an event that no published
 feature owns is never met by anyone. For a company that has not integrated yet, declare the events
 there (`setup_declare_event_types`) and hand the developers the list of keys and fields to send.
+When the keys are not yours or the user's to choose (another team will name them), do not invent
+them: build those milestones without conditions and publish only once the events exist (see "When
+the event does not exist yet" in `blar-events`).
 
 ### 5. Create or adjust the pipeline
 
 - **Activation itself:** use the primary. Do not create a second pipeline for it.
+- **The name** is unique in the company: read the names in `setup_list_pipelines` first.
+- **No start event yet:** create it with `entry_event_type_ids` empty. It takes nobody in; set the
+  entry with `setup_update_pipeline` once the event exists.
 - **Another pipeline** (a trial, a re-onboarding): `setup_create_pipeline` with `entry_event_type_ids`
   and, when it ends on a fact, `exit_event_type_ids`.
 
@@ -183,6 +210,10 @@ fixed messages. Lay the board out by these rules:
   decline or skip only the optional ones.
 - Never leave the contact board empty: the primary then holds everyone at `hand_off`, and any
   other pipeline takes nobody in.
+- A stage holding nothing that applies to a contact is passed through, and the pipeline completes
+  once its last applicable milestone is done. A milestone without conditions applies to nobody.
+  So never publish a board whose later stages hold only milestones waiting for their events:
+  contacts would pass them, complete, and never come back, since nobody enters a pipeline twice.
 - Split by audience only when the milestones differ.
 - The account board (`contact_company`) is optional. Read the primary's; when it holds milestones,
   give a new pipeline's account board its account-level milestones too, and ask the user when
@@ -192,8 +223,9 @@ fixed messages. Lay the board out by these rules:
 
 1. Call `setup_get_pending_changes`, and `setup_list_board` for both levels of every pipeline you will
    publish. Fix any `publish_blockers` first: one blocker refuses the whole call.
-2. For every tracked milestone, confirm its events have `counts_for_milestones` true in
-   `list_event_types`, and that `setup_get_milestone` shows a generated objective.
+2. For every tracked milestone, confirm it has conditions, that its events have
+   `counts_for_milestones` true in `list_event_types`, and that `setup_get_milestone` shows a
+   generated objective. One without conditions is not ready: stop and say so.
 3. Count who is affected now: `list_activation_accounts` with `current_stages` set to the stages
    that change. A published change can reach contacts already in those stages, not only new ones.
 4. Show the review report and wait for an explicit yes.
@@ -265,7 +297,13 @@ gap a tool should have covered.
 | Archive or delete a pipeline; checklist tips; who owns a pipeline's accounts | Blar's dashboard |
 | Plans and their features; a role's parent; which field names the segment | Blar's dashboard |
 | Business hours, weekends, time between messages; any rule on the primary besides `lost_after_days` | Blar's dashboard |
-| Send a new event from the product; WhatsApp templates | The company's developers and their Blar contact |
+| Send a new event from the product | The company's developers and their Blar contact |
+| Pause an account (stand by, on hold) and resume it | Blar's dashboard |
+| A step the company's team completes (a call, a review, granting access) | A task for the team, not a milestone. If it must hold the stage, the product or their CRM sends an event when the team marks it done, and a tracked milestone counts it |
+| An email Blar sends with fixed words | Not available: fixed messages go on WhatsApp or the widget |
+| A fixed message at a set time, or after hours without a reply | Not available: a fixed message goes once, when the contact reaches it. Blar's agent follows up on its own toward the next milestone |
+| Stage names of the company's own | Not available: the five stages are fixed |
+| An automation on a pipeline other than the primary | Not available: `create_automation` runs on the primary only |
 
 ## References
 

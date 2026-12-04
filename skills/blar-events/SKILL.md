@@ -11,8 +11,10 @@ evidence: a pipeline starts and ends on them, and a tracked milestone is met by 
 The product sends events to Blar. An event type the product posts appears in `list_event_types`
 the first time one arrives, or as soon as it is declared with `setup_declare_event_types`. An
 event that is switched off is not listed. Two limits follow: only what Blar receives exists, and only since
-it started arriving. Blar's own events (form answers, messages it sends, app sessions, booked
-meetings) are not listed and need no setup.
+it started arriving. Blar's own events (form answers, messages it sends, app sessions) are not
+listed and need no setup. One of Blar's own is listed: `calendar:meeting_scheduled`, a meeting
+booked on a team member's connected calendar. It counts for everyone with no feature until a
+published feature claims it.
 
 ## The rule that decides everything
 
@@ -70,6 +72,17 @@ with the user and declare it with `setup_declare_event_types`. The pipeline can 
 it, and the developers get the exact keys in the recommendation from
 `references/event-contract.md`. Say plainly that nobody completes a milestone on a declared event
 until the product really sends it.
+
+### When the event does not exist yet
+
+| The situation | Do |
+| --- | --- |
+| The user and their developers agree the key now | Declare it (`setup_declare_event_types`) and build on it |
+| Someone else will name it (another team, a product not built yet), or the user cannot say | Do not declare a key you made up: a declared key stays in the catalog and the developers may send another. Create the milestone without conditions, say in its description which fact it waits for, and add the condition with `setup_update_milestone` once the event arrives |
+
+A milestone without conditions applies to nobody: it holds no stage and is never nudged. Keep the
+board unpublished while a stage depends on such milestones (see the board rules in
+`blar-pipelines`), and list each one in the readiness report as "no event yet".
 
 ### 3. Configure each one
 

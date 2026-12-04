@@ -8,6 +8,7 @@ Ids and names are illustrative. Each example shows the calls in order and what t
 - Guarded variant: a teammate's drafts are pending
 - Failure recovery: a refused pipeline
 - Anti-pattern and correction: publishing everything
+- From the company's own plan: an add-on whose events do not exist yet
 
 ## Happy path: a 14-day free trial
 
@@ -144,3 +145,47 @@ setup_publish {"pipeline_definition_ids": [7], "milestone_ids": [88]}
 
 after showing the review report and getting a yes. Then read the response: whatever is still listed
 is pending on purpose.
+
+## From the company's own plan: an add-on whose events do not exist yet
+
+The user shares a spreadsheet for an "Online booking" add-on and asks to build it. Columns:
+"Handoff" (a welcome, green; "expectations call", yellow), "First contact" ("connect the
+calendar", yellow; "book a session", green), "Follow-up" ("import 3 services", "first booking
+taken online x20"), "Stand by" ("blocked", "on leave"). Green is Blar's, yellow is the team's. The
+product sends no booking events yet, and the user cannot name the keys: another team will.
+Message templates came in the user's words with `[Advisor]` in them.
+
+1. **Read.** `setup_list_pipelines` (names in use; the primary takes everyone at sign-up),
+   `list_event_types` (nothing for the add-on; `calendar:meeting_scheduled` exists, id 550,
+   `counts_for_milestones` true), `list_features` (an "Online booking" feature, id 31, no events,
+   held by no role), `setup_list_milestones` ("Book your onboarding meeting", id 101, counts 550),
+   `setup_get_options`, `setup_get_pending_changes`.
+2. **Map the plan and show it** before any call:
+
+   | Their step | Kind | Stage | Note |
+   | --- | --- | --- | --- |
+   | Welcome | Fixed message | `hand_off` | `[Advisor]` cannot go in `message_body` |
+   | Expectations call, connect the calendar | The team's tasks | — | Left out; Hand off |
+   | Book a session | Tracked, event 550 | `set_up` | Reuse milestone 101 |
+   | Import 3 services | Tracked, no event yet | `first_value` | |
+   | 20 bookings taken online | Tracked, no event yet | `core_value` | |
+   | Stand by | Pausing an account | — | Dashboard |
+
+3. **Ask** in one message: what starts the pipeline (the purchase? which event?), how long an
+   account has, which roles use the add-on, and whether the welcome may go without the advisor's
+   name until a template with `{{ responsible.first_name }}` is approved. Say the add-on's
+   contacts already in activation wait until it ends.
+4. **After the answers**, create the pipeline with no entry events (`setup_create_pipeline
+   {"name": "Online booking add-on", "entry_event_type_ids": []}`), the welcome
+   (`setup_create_message`, an approved template, no placeholder), and the two tracked milestones
+   with `conditions: []` and a description naming the fact each waits for. Place 101 in `set_up`
+   and the others in their stages. Write the template with `setup_create_whatsapp_template` after
+   the user approves its words.
+5. **Stop before publishing.** Report what is missing: the start event, the two events and their
+   feature (31, given to the add-on's roles), the template's approval. Published now, contacts
+   would pass the empty stages and complete after booking the session, and never come back.
+
+**Wrong:** declaring `booking.created` and `service.imported` because the plan needs keys. They
+stay in the catalog; the other team sends `appointment_created`, and the milestones wait on
+events that never arrive. **Right:** milestones without conditions, and the list of facts handed
+to the developers to name.

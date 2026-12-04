@@ -1,6 +1,6 @@
 ---
 name: blar-messages
-description: Decides and writes what Blar says to customers during activation, through the Blar connector. Use when asked to "add a welcome message", "send a message when they sign up", "create a form", "ask what they expect", "ask their role", "rewrite this message", "change the question", "send it on WhatsApp", "why did Blar send this", "change what the nudge says", or in Spanish "crear un mensaje", "mensaje de bienvenida", "formulario de expectativas", "cambiar el mensaje". Covers fixed messages, forms, channels, audiences, rewriting live copy, and which messages Blar writes on its own.
+description: Decides and writes what Blar says to customers during activation, through the Blar connector. Use when asked to "add a welcome message", "send a message when they sign up", "create a form", "ask what they expect", "ask their role", "rewrite this message", "change the question", "send it on WhatsApp", "why did Blar send this", "change what the nudge says", "create a WhatsApp template", "send a follow-up if they do not answer", or in Spanish "crear un mensaje", "mensaje de bienvenida", "formulario de expectativas", "cambiar el mensaje", "crear una plantilla de WhatsApp", "mensaje de seguimiento". Covers fixed messages, forms, WhatsApp templates, channels, audiences, rewriting live copy, and which messages Blar writes on its own.
 ---
 
 # Blar messages
@@ -68,22 +68,61 @@ Goes live on publish. <Who receives it and when; how many contacts are in the st
    A WhatsApp message goes through a template: the company's default one, which wraps
    `message_body`, or the one named by `whatsapp_template_id` with a value in `template_variables`
    for each of its custom variables. `setup_get_options` lists the approved templates with their ids
-   and custom variables; new ones are created in the dashboard. Use
-   WhatsApp to bring a contact back to the product, and keep it rare: Blar's nudges use the channel
-   too.
+   and custom variables; write a new one with `setup_create_whatsapp_template` (see "Write a
+   WhatsApp template"). Use WhatsApp to bring a contact back to the product, and keep it rare:
+   Blar's nudges use the channel too. There is no email channel for fixed messages.
+
+   `message_body` is sent exactly as written: a placeholder such as `[Name]`, `[Advisor]` or
+   `{{ contact.name }}` in it reaches the contact literally. Drop the placeholder, or put the words
+   in a template whose variables fill it in.
 3. **Choose the place.** Read `setup_list_board`. A welcome goes first in `hand_off`. A message that
    introduces a milestone goes just before it.
 4. **Choose the audience** (`audience`; empty means everyone): `role_keys`, `countries` or
    `excluded_countries`, `segment_id`, `project_id`. For two languages or countries, create two
    messages: one with `countries`, one with the same list in `excluded_countries`. A contact
    whose country is unknown gets the second.
-5. **Set `requires: ["responsible"]`** when the message speaks for the account's executive or names
-   them. It waits until the account has one.
+5. **Set `requires: ["responsible"]`** when the message must not go out before the account has an
+   executive. A template that names the executive already sends its `fallback` to accounts without
+   one, so leave `requires` out when that fallback reads well.
 6. Show the copy report. After a yes, call `setup_create_message`. It appends to the stage;
    move it with `setup_update_placement` `position` when it should not be last.
 7. Publish through "Review, then publish" in `blar-pipelines`.
 
 A message holds its stage only until it is sent; one that cannot be delivered holds nobody.
+
+## Write a WhatsApp template
+
+Write one when the company's words need a name filled in (the contact's, their executive's) or no
+approved template carries them. It leaves Blar at once and cannot be taken back.
+
+1. **Write the body.** The whole message, up to 1024 characters, not starting or ending with a
+   variable. Variables:
+
+   | Variable | Filled with |
+   | --- | --- |
+   | `{{ contact.name }}`, `{{ contact.email }}`, `{{ contact.custom_fields.<field> }}` | The contact's data |
+   | `{{ responsible.first_name }}`, `{{ responsible.name }}` | The account's executive. Needs a `fallback` for accounts without one |
+   | `{{ responsible.custom_fields.meeting_url }}` | The link to book a meeting with the executive |
+   | `{{ message }}` | The `message_body` of the milestone sending it |
+   | Any other name | A value the milestone gives in `template_variables` |
+
+2. **Choose the category.** `UTILITY` for a notice about the service the contact already has (a
+   welcome to what they bought, the requirements to set it up). `MARKETING` for anything
+   promotional; Meta rejects a promotion filed as a utility.
+3. **Name it** in lowercase letters, digits and underscores.
+4. Show the user the exact body, category and an example for each variable, and wait for a yes.
+5. `setup_create_whatsapp_template` with `variables` listing an `example` for each one and a
+   `fallback` for each `responsible.*`. A refusal names the field to fix; nothing was sent.
+
+   ```json
+   setup_create_whatsapp_template {"name": "addon_welcome", "category": "UTILITY", "language": "es",
+     "body_text": "Hola {{ contact.name }}, te saluda {{ responsible.first_name }}, del equipo de activación. Para empezar necesitamos confirmar dos requisitos. ¿Lo revisamos?",
+     "variables": [{"expression": "contact.name", "example": "Ana"},
+                   {"expression": "responsible.first_name", "example": "Marta", "fallback": "tu asesora"}]}
+   ```
+6. Meta reviews it in minutes to a day. Until then it is under `whatsapp_templates_in_review` in
+   `setup_get_options` and no message can use it. Build the message on another approved template
+   meanwhile, or wait, then pass the new `whatsapp_template_id` with `setup_update_milestone_copy`.
 
 ## Add a form
 
@@ -143,6 +182,12 @@ business hours in the contact's time zone. One that comes due outside them waits
 `sends_while_contact_active` is set (`setup_update_milestone`) and the contact is using the product.
 Business hours, weekends and the time between Blar's own nudges are set in the dashboard. Tell the
 user a message reaches each contact when they get to it, not at a chosen time.
+
+There is no fixed second message "after 24 hours without a reply". A fixed message goes once. When
+the contact does not answer, Blar's agent follows up in its own words toward the next milestone;
+to steer what it says, put the follow-up's point in that milestone's description. An automation
+(`create_automation`, `no_contact` start) writes after days of silence, from a brief rather than
+fixed words, and on the primary pipeline only.
 
 ## References
 

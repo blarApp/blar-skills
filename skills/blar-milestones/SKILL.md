@@ -49,7 +49,9 @@ For worked calls, read `references/examples.md`.
 
 Call `setup_list_milestones` so you do not duplicate one, and `list_event_types` for its events. Each
 event must belong to a published feature (`counts_for_milestones` true), or the milestone applies
-to nobody. When one does not, stop and follow `blar-events`.
+to nobody. When one does not, stop and follow `blar-events`. A milestone that already exists can
+sit on several pipelines: place it rather than create a copy. A booked meeting with the account's
+executive is `calendar:meeting_scheduled`, often already on a milestone.
 
 ### 2. Write it
 
@@ -65,7 +67,13 @@ to nobody. When one does not, stop and follow `blar-events`.
   returns to it every `nudge_interval_percent` of progress.
 - **`requires`:** only when the milestone is impossible without it. `responsible` when it involves
   the account's executive, `responsible_calendar` when it books time with them. Until that exists
-  the milestone neither holds its stage nor is nudged.
+  the milestone neither holds its stage nor is nudged. Once it exists, Blar guides the contact
+  toward it like any other: `requires` does not make the step the executive's job. A step only the
+  company's team can do is a task, not a milestone (Hand off in `blar-pipelines`).
+- **Waiting for its event:** when the product does not send the event yet and nobody has agreed
+  its key, create the milestone with `conditions: []` and say in the description which fact it
+  waits for. It applies to nobody until `setup_update_milestone` gives it a condition; do not
+  publish a board that depends on it (`blar-events`).
 
 ### 3. Pick the counts from data
 
