@@ -1,12 +1,12 @@
 {
   "name": "blar",
-  "version": "0.2.0",
-  "description": "Evaluate and improve customer activation with Blar: agree on what counts as activated, measure your activation curves and health, read your nudge and support data, and curate your documentation and features.",
+  "version": "0.3.0",
+  "description": "Evaluate, improve and build customer activation with Blar: agree on what counts as activated, measure your activation curves and health, read your nudge and support data, curate your documentation and features, and design and publish your activation pipelines, events, milestones and messages.",
   "author": {
     "name": "Blar",
     "url": "https://blar.io"
   },
   "homepage": "https://blar.io",
   "repository": "https://github.com/blarApp/blar-skills",
-  "keywords": ["blar", "activation", "onboarding", "customer-success", "mcp"]
+  "keywords": ["blar", "activation", "onboarding", "pipelines", "milestones", "customer-success", "mcp"]
 }

@@ -52,8 +52,8 @@ In the same message, propose a value for each of these and ask the user to confi
 - the **language** of the answers.
 
 When Blar has no board or no core features for this company, ask the three questions without the
-options. Say that, until Blar's team sets up the board, only a definition built from product events
-can be measured.
+options. Say that, until the board is set up (the `blar-pipelines` skill builds it), only a
+definition built from product events can be measured.
 
 Wait for the answers. Never choose a definition, a time zone or the accounts to leave out on the
 company's behalf.
@@ -85,5 +85,5 @@ Each gap becomes a suggestion, with who acts on it.
 | --- | --- |
 | A core feature is not in the primary tier, or a primary feature is not core | The user, through the connector: the feature's tier (configuring.md) |
 | The core features are presented in the wrong order | The user, through the connector: `reorder_tier_features` (configuring.md) |
-| A missing milestone, a wrong threshold, or a step in the wrong stage | Blar's team: `send_feedback` (`suggestion`) with the finding, and the user raises it with their Blar contact |
+| A missing milestone, a wrong threshold, or a step in the wrong stage | A Blar admin, through the connector: draft the change with the `blar-milestones` skill and publish it after the user's yes. Without that permission, the user changes it in Blar's dashboard |
 | The company counts activation before the end of the board | Nothing to fix. Measure on the company's point; the board keeps guiding accounts past it |

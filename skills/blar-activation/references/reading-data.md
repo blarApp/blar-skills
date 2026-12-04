@@ -11,6 +11,7 @@ fields; a missing external id stays empty and is never filled with a Blar id.
 | Read | Every tool on this page | Any member; granted by default. An admin's tasks tools read every task; a non-admin reads only their own |
 | Write documentation | The documentation changes in configuring.md | Granted on Blar's consent screen |
 | Read features / Write features | The feature catalog | Admins of an approved company only |
+| Activation setup | Pipelines, events, milestones and the board (the `blar-pipelines` skill) | Admins of an approved company only |
 
 If a tool answers that a permission is missing, ask the user to disconnect and reconnect the Blar
 connector and approve that permission on Blar's consent screen.

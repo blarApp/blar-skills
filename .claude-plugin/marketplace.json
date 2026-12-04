@@ -1,6 +1,6 @@
 {
   "name": "blar",
-  "description": "Blar's plugin for Claude: the Blar connector and the blar-activation skill.",
+  "description": "Blar's plugin for Claude: the Blar connector and Blar's activation skills.",
   "owner": {
     "name": "Blar",
     "url": "https://blar.io"
@@ -9,7 +9,7 @@
     {
       "name": "blar",
       "source": "./",
-      "description": "Evaluate and improve customer activation with Blar: agree on what counts as activated, measure your activation curves and health, read your nudge and support data, and curate your documentation and features."
+      "description": "Evaluate, improve and build customer activation with Blar: agree on what counts as activated, measure your activation curves and health, read your nudge and support data, curate your documentation and features, and design and publish your activation pipelines, events, milestones and messages."
     }
   ]
 }

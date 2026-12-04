@@ -66,9 +66,11 @@ decide what to change.
 
 - **Documentation and features:** change them only after the user confirms the exact change: what
   changes, from what, to what. See [references/configuring.md](references/configuring.md).
-- **The board** (milestones, thresholds, stages) is changed only by Blar's team. Suggest the change,
-  send it with `send_feedback` (`suggestion`) and the finding behind it, and ask the user to raise it
-  with their Blar contact.
+- **The pipeline itself** (events, milestones, thresholds, stages, messages) is changed by a Blar
+  admin through the connector, as a draft that is published after the user's explicit yes. Use the
+  `blar-pipelines` skill, with `blar-events`, `blar-milestones` and `blar-messages` for the parts.
+  Without the activation setup permission, suggest the change and ask the user to make it in Blar's
+  dashboard or raise it with their Blar contact.
 
 ## Definitions
 
@@ -119,3 +121,6 @@ Use these terms with exactly these meanings.
   paginate it, and its traps.
 - [references/configuring.md](references/configuring.md): changing documentation and features,
   permissions, and what only Blar can change.
+
+Building or changing the pipeline has its own skills: `blar-pipelines` (the journey and
+publishing), `blar-events`, `blar-milestones` and `blar-messages`.

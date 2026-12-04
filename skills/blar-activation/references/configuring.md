@@ -1,11 +1,13 @@
 # Changing Blar through the connector
 
-The connector can change two things:
+This page covers two things the connector can change:
 
 - **The documentation** the AI agent answers from.
 - **The feature catalog**, which is what activation teaches.
 
-Everything else is changed by Blar's team; see the last section.
+The activation setup itself (pipelines, events, milestones, the board, fixed messages and forms) is
+covered by the `blar-pipelines`, `blar-events`, `blar-milestones` and `blar-messages` skills. What
+is left to Blar's team is in the last section.
 
 ## Ground rules
 
@@ -118,6 +120,9 @@ regeneration. A document published by a sync can have its content changed but no
 - **Order of a tier:** `reorder_tier_features`(`tier`, `feature_ids`) takes every non-archived
   feature of the tier, drafts included, first to last. Read them with `list_features(tier=…)`
   first. An incomplete or mixed list is rejected. The new order is live at once.
+- **Events:** `replace_feature_event_types`(`feature_id`, `event_type_ids`) sends the whole list of
+  product events that show the feature in use. A milestone counts an event only for contacts whose
+  published features own it (see the `blar-events` skill).
 - **Amplifiers:** `replace_feature_amplifiers`(`feature_id`, `amplifiers`) sends the whole ordered
   list of helpers, each with why it helps. Entries left out are removed. Publish the helper first,
   then the base feature: publishing a helper does not republish the base.
@@ -131,20 +136,20 @@ If a publish request errors after it was accepted, read `get_feature` before ret
 | A large topic with no answering document (G12) | Write or correct the document | — |
 | A hand-off where the right document was absent or wrong (G13) | Write or correct the document | — |
 | A hand-off where the agent did not search (G13) | — | `send_feedback` |
-| A step with high delivery and few answers (G6) | Sharpen the feature's description and documents, then republish | Message wording: Blar's team |
+| A step with high delivery and few answers (G6) | Sharpen the feature's description and documents, then republish; sharpen the milestone and regenerate its objective (`blar-milestones`) | — |
 | A lagging segment, country or product (G2) | Feature countries, order, or a product-specific feature | — |
-| A bottleneck stage (G3) | The documents, order or amplifiers of the features behind that stage | Milestone definitions: Blar's team |
+| A bottleneck stage (G3) | The documents, order or amplifiers of the features behind that stage; the stage's steps and thresholds (`blar-milestones`) | — |
 | Accounts never reached (G4) | — | Contact data and channels: Blar's team |
 | No follow-up after a yes (G7) | — | Cadence: Blar's team |
 | A core feature missing from the primary tier, or in the wrong order (defining-activation.md) | The feature's tier, or `reorder_tier_features` | — |
-| A missing milestone, a wrong threshold, or a step in the wrong stage (defining-activation.md) | — | The board: Blar's team |
+| A missing milestone, a wrong threshold, or a step in the wrong stage (defining-activation.md) | The board, as a draft the user approves before it is published (`blar-milestones`) | — |
 
 ## What only Blar's team can change
 
-- Pipelines, stages, milestones and their conditions.
-- Nudge timing, channels, message templates and the number of follow-ups.
+- Nudge timing, channels and the number of follow-ups.
 - Segments, accounts, contacts, and who owns an account.
-- Tasks and escalation rules.
+- Escalation rules.
+- Connecting the product so its events reach Blar.
 
 To request one of these, call `send_feedback` (category `suggestion` or `missing_capability`) with
 the finding that motivates it, and tell the user to also raise it with their Blar contact.
