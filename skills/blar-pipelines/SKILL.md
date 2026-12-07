@@ -1,6 +1,6 @@
 ---
 name: blar-pipelines
-description: Designs, builds and publishes activation pipelines through the Blar connector. Use when asked to "create a pipeline", "set up activation", "build the onboarding journey", "add a free trial pipeline", "change what starts or ends the pipeline", "change the stages or time limits", "publish the setup", "discard the draft", "build this pipeline from our spreadsheet", "onboarding for an add-on", or in Spanish "crear un pipeline", "armar el pipeline de activación", "crear este pipeline desde la planilla", "pipeline para un módulo adicional", "publicar los cambios". Covers entry and exit events, stages, mapping a company's own plan to Blar's stages, add-ons, time limits, the draft and publish cycle, what the connector cannot do, and the order in which to build events, milestones and messages.
+description: Designs, builds and publishes activation pipelines through the Blar connector. Use when asked to "create a pipeline", "set up activation", "build the onboarding journey", "add a free trial pipeline", "change what starts or ends the pipeline", "change the stages or time limits", "publish the setup", "discard the draft", "build this pipeline from our spreadsheet", "onboarding for an add-on", "test the pipeline", "simulate a contact going through it", or in Spanish "crear un pipeline", "armar el pipeline de activación", "crear este pipeline desde la planilla", "pipeline para un módulo adicional", "probar el pipeline", "simular el flujo", "publicar los cambios". Covers entry and exit events, stages, mapping a company's own plan to Blar's stages, add-ons, time limits, the draft and publish cycle, trying it on a test account, what the connector cannot do, and the order in which to build events, milestones and messages.
 ---
 
 # Blar pipelines
@@ -267,9 +267,9 @@ Next check: <what to measure and when>
 ### 9. Check it works
 
 - `setup_list_pipelines`: `has_contact_milestones` is true and `has_unpublished_changes` is false.
-- Try it on a test account: `setup_list_test_contacts`, then `setup_reset_test_contact` (after
-  the user's yes: it erases that account's progress and its first messages really go out). The
-  dashboard's simulator fires events and moves time forward.
+- Try it on a test account: put it on the pipeline, act as the contact (fire events, let time
+  go by, answer nudges) and read what Blar does at each step. Follow `references/testing.md`; it
+  erases the test account's progress and its messages really go out, so get the user's yes first.
 - Once accounts enter, read one with `list_account_milestones`: its board shows the milestones.
 - After one or two weeks, measure with `blar-activation`: `get_condition_completion` by stage
   shows where accounts stall.
@@ -311,3 +311,4 @@ gap a tool should have covered.
 | --- | --- |
 | `references/examples.md` | A first build, or unsure of the call order |
 | `references/troubleshooting.md` | A call is refused, or a published pipeline misbehaves |
+| `references/testing.md` | Trying a published pipeline on a test account before customers reach it |
