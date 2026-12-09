@@ -137,8 +137,12 @@ features owning its events, with their documents.
 - **A tracked milestone for one role:** do not narrow the placement. Give the role the feature
   that owns the milestone's events and leave it out of the other roles
   (`setup_replace_role_features`; see "Decide how it is personalized" in `blar-pipelines`).
-- **Account board:** mirror on it the milestones that define the account's progress, usually the
-  account-scoped ones. Every placement is required; it takes no countries or roles.
+- **Account board** (`level: contact_company`): the milestones that define the company's
+  progress, which the account's stage and health are judged by. For a B2B customer it is not
+  optional: without it the pipeline's accounts get no stage. Place there the company's facts and
+  make each account-scoped (`account_scoped: true`), so one teammate completing it completes it
+  for all. Tracked milestones only; every placement is required; it takes no countries or roles.
+  See "Lay out both boards" in `blar-pipelines`.
 
 ### 7. Review and publish
 

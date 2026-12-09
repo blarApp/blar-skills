@@ -31,8 +31,16 @@ and putting it live. Load the companion skill for each part:
   no pipeline is named. With no entry events it starts when a contact registers.
 - **Stages**, in fixed order: `hand_off`, `set_up`, `first_value`, `core_value`, `repeat_value`.
   An account that finishes the last one is activated.
-- **Two boards per pipeline:** the `contact` board guides and nudges each person; the
-  `contact_company` board (the account board) only measures the account.
+- **Two boards per pipeline:**
+
+  | Board | Does | Holds | Empty means |
+  | --- | --- | --- | --- |
+  | `contact` | Guides and nudges each person toward their next step | Tracked milestones, forms and messages, narrowed by role, country or segment | The pipeline takes nobody in (the primary holds everyone at `hand_off`) |
+  | `contact_company` (the account board) | Measures the company: the account's stage, health and activation that the dashboard's account panel and account metrics show | Tracked milestones only, all required | The pipeline's accounts get no stage or status of their own |
+
+  For a business customer (B2B: several people per account) both are needed; for one person per
+  account (B2C, a sole practitioner), the contact board is enough. See "Lay out both boards" in
+  step 7.
 
 ## Live or draft
 
@@ -98,6 +106,8 @@ Ask in one message and wait for the answers. Never choose these on the company's
   if any.
 - **What does success look like at each stage?** One sentence per stage, in the company's words.
 - **How long does an account have** before it is given up on?
+- **Is the customer a company with several people, or one person?** Several people (B2B) means
+  the company's progress is what the team tracks, so the pipeline needs an account board.
 
 | Stage | The question it answers | Typical milestones |
 | --- | --- | --- |
@@ -215,9 +225,21 @@ fixed messages. Lay the board out by these rules:
   So never publish a board whose later stages hold only milestones waiting for their events:
   contacts would pass them, complete, and never come back, since nobody enters a pipeline twice.
 - Split by audience only when the milestones differ.
-- The account board (`contact_company`) is optional. Read the primary's; when it holds milestones,
-  give a new pipeline's account board its account-level milestones too, and ask the user when
-  unsure.
+
+**Lay out both boards** for a B2B customer, in this order:
+
+1. **The account board first.** What the company has to achieve to count as activated, one to
+   three tracked milestones per stage, in the company's words ("schedule set up", "20 bookings",
+   "first payment collected"). This is what the account's owner and the reports read.
+2. **Then the contact board.** Who in the company does each step: the same milestones, placed
+   for the roles that do them (role features, see step 3), plus the welcome, forms and messages.
+3. **Make the company's facts account-scoped** (`setup_update_milestone` with
+   `account_scoped: true`): when any teammate completes one, it is done for everyone, and Blar
+   stops asking the rest. Leave personal steps (logging in, a person's own first use) per contact.
+
+An account board milestone also needs events a published feature owns; one waiting for its event
+holds the account in that stage, like on the contact board. For a pipeline other than the
+primary, read the primary's account board first and follow the same shape.
 
 ### 8. Review, then publish
 

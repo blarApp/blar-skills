@@ -9,6 +9,7 @@ Ids and names are illustrative. Each example shows the calls in order and what t
 - Failure recovery: a refused pipeline
 - Anti-pattern and correction: publishing everything
 - From the company's own plan: an add-on whose events do not exist yet
+- Both boards for a business customer
 
 ## Happy path: a 14-day free trial
 
@@ -189,3 +190,40 @@ Message templates came in the user's words with `[Advisor]` in them.
 stay in the catalog; the other team sends `appointment_created`, and the milestones wait on
 events that never arrive. **Right:** milestones without conditions, and the list of facts handed
 to the developers to name.
+
+## Both boards for a business customer
+
+A clinic software sells to clinics with an owner and several practitioners. The user asks what the
+activation pipeline should look like, and says the team cares about each clinic, not each user.
+
+1. **Account board first**, agreed with the user as what makes a clinic activated:
+
+   | Stage | Account milestone | Condition |
+   | --- | --- | --- |
+   | `set_up` | Schedule set up | Practitioner schedule created × 1 |
+   | `first_value` | First booking | Booking created × 1 |
+   | `core_value` | 20 bookings | Booking created × 20 |
+
+   ```json
+   setup_place_milestone {"milestone_id": 61, "stage": "set_up", "level": "contact_company"}
+   setup_place_milestone {"milestone_id": 62, "stage": "first_value", "level": "contact_company"}
+   setup_place_milestone {"milestone_id": 63, "stage": "core_value", "level": "contact_company"}
+   ```
+
+2. **Make them account-scoped**, so the receptionist's booking counts for the owner too:
+
+   ```json
+   setup_update_milestone {"milestone_id": 61, "account_scoped": true}
+   ```
+
+   and the same for 62 and 63.
+3. **Contact board**: the welcome and the expectations form for everyone in `hand_off`; "Schedule
+   set up" in `set_up` reaches only the owner, because only the owner's role holds the scheduling
+   feature; "First booking" and "20 bookings" in their stages for everyone whose role books.
+   Personal steps stay per contact: "Log in for the first time" is not account-scoped.
+4. **Review** both boards (`setup_list_board` with each `level`) in the review report, then
+   publish the pipeline: both boards go live together.
+
+**Wrong:** only a contact board. Each person is guided, but the dashboard's account panel shows no
+stage for any clinic, so the team cannot see which clinics are stuck.
+
