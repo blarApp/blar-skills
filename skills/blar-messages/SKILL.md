@@ -110,7 +110,9 @@ approved template carries them. It leaves Blar at once and cannot be taken back.
    welcome to what they bought, the requirements to set it up). `MARKETING` for anything
    promotional; Meta rejects a promotion filed as a utility.
 3. **Name it** in lowercase letters, digits and underscores.
-4. Show the user the exact body, category and an example for each variable, and wait for a yes.
+4. Check it against Meta's policies with the `blar-whatsapp` skill: category, prohibited content,
+   variables, links and opt-out. Then show the user the exact body, category and an example for
+   each variable, and wait for a yes.
 5. `setup_create_whatsapp_template` with `variables` listing an `example` for each one and a
    `fallback` for each `responsible.*`. A refusal names the field to fix; nothing was sent.
 

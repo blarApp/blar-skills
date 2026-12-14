@@ -15,6 +15,7 @@ documentation, curates your feature catalog, and builds or changes your activati
 | `blar-events` | Configure the product events activation runs on and tie them to features |
 | `blar-milestones` | Write the steps of a pipeline, choose their thresholds and arrange them on the board |
 | `blar-messages` | Write the fixed messages and forms Blar sends, and shape what it writes on its own |
+| `blar-whatsapp` | Review WhatsApp templates and messages against Meta's policies: categories, prohibited content, opt-out, limits and blocks |
 
 You need a Blar account. Everything the connector reads or changes belongs only to your company.
 
@@ -63,3 +64,4 @@ account. Changes to milestones and boards stay in draft until you tell Claude to
 - "Why did the AI agent hand conversations to the team this month, and what should we fix?"
 - "Build a 14-day free trial pipeline that ends on the first payment."
 - "Add a step for importing customers to set-up, and show me the board before publishing."
+- "Review our WhatsApp templates: which ones risk being moved to marketing?"
