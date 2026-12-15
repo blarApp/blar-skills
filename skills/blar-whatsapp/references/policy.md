@@ -62,9 +62,10 @@ numbered `{{1}}`, `{{2}}` when it submits)
   links: they look like phishing and break when permissions change.
 - A booking link (`responsible.custom_fields.meeting_url`) should be a stable scheduling page.
 - The button text says where it leads: "Ver mi factura", not "Haz clic aquí".
-- Marketing includes an opt-out. The connector writes `footer` but not buttons: put
-  "Responde BAJA para no recibir más mensajes" in the footer, or add a quick-reply button in the
-  dashboard.
+- Marketing includes an opt-out. Use Blar's exact phrase, the only one Blar acts on by itself: put
+  «Responde "No me escriban" para no recibir más mensajes» in the `footer`, or add a quick-reply
+  button reading exactly "No me escriban" in the dashboard (the connector does not write buttons).
+  "Responde BAJA" or "STOP" reach the team as ordinary replies and opt nobody out.
 
 **Tone**
 
@@ -108,7 +109,8 @@ Any bot or AI agent on WhatsApp:
 - Offers a clear, quick way to a human (transfer in chat, phone, email or form). Meta requires it.
 - Introduces itself as a virtual assistant in its first message.
 - Recognizes "no", "baja", "stop", "no me escriban" and equivalents: stops writing and records the
-  opt-out.
+  opt-out. On Blar only the exact message "No me escriban" is recorded on its own; ask the team to
+  opt out anyone who words it differently.
 - Never invents prices, discounts, deadlines or financial conditions.
 - Never asks for IDs, card data or clinical information.
 

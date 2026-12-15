@@ -116,7 +116,10 @@ WhatsApp, so they count toward the same contact's total.
   number or account to keep sending, do not appeal or change settings in Meta alone, and do not move
   the team to other numbers. Work the accounts by call or email meanwhile.
 - **A contact asks to stop:** reply once, respectfully, stop writing, and record the opt-out in the
-  company's CRM the same day.
+  company's CRM the same day. On Blar, a WhatsApp message that is exactly "No me escriban" (typed,
+  or tapped on a quick-reply button) stops Blar's automated WhatsApp for every contact on that
+  number. Any other wording ("baja", "stop", "no me escriban más tarde") does not: the team opts the
+  contact out by hand.
 
 ## Checklist
 
@@ -128,8 +131,8 @@ WhatsApp, so they count toward the same contact's total.
 - [ ] Variables in order, no `#`, `$` or `%` inside, not first or last, an example for each, and
       none that changes what the message means.
 - [ ] Links go to the company's own domains; buttons say where they lead.
-- [ ] Marketing carries an opt-out ("Responde BAJA para no recibir más mensajes" in the footer, or a
-      quick-reply button).
+- [ ] Marketing carries an opt-out: «Responde "No me escriban" para no recibir más mensajes» in the
+      footer, or a quick-reply button reading exactly "No me escriban".
 - [ ] No false urgency, threats, sustained capitals, repeated "!!!" or more than two emojis.
 - [ ] No other approved template with the same or almost the same body.
 
