@@ -1,6 +1,6 @@
 {
   "name": "blar",
-  "description": "Blar's plugin for Claude: the Blar connector and Blar's activation skills.",
+  "description": "Blar's plugin for Claude and other AI agents: the Blar connector and Blar's activation skills.",
   "owner": {
     "name": "Blar",
     "url": "https://blar.io"

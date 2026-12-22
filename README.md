@@ -1,10 +1,11 @@
-# Blar for Claude
+# Blar for Claude, Codex and Antigravity
 
-This plugin connects Claude to your company's Blar account and adds Blar's skills. With it, Claude
-can read how your customer accounts activate, what Blar's nudges and AI agent achieve, and what your
-users ask. It first agrees with you on what counts as an activated account, measures your activation
-on that definition, and suggests what to change. With your confirmation it corrects your Blar
-documentation, curates your feature catalog, and builds or changes your activation pipeline.
+This plugin connects your AI assistant to your company's Blar account and adds Blar's skills. With
+it, the assistant can read how your customer accounts activate, what Blar's nudges and AI agent
+achieve, and what your users ask. It first agrees with you on what counts as an activated account,
+measures your activation on that definition, and suggests what to change. With your confirmation it
+corrects your Blar documentation, curates your feature catalog, and builds or changes your
+activation pipeline.
 
 ## Skills
 
@@ -40,7 +41,26 @@ To update, upload the zip from the newest release the same way.
 
 The plugin brings the connector and the skills. Run `/mcp` and sign in to the Blar connector.
 
-**Other agents (Cursor, Codex, GitHub Copilot and more)**
+**Codex**
+
+```bash
+codex plugin marketplace add blarApp/blar-skills
+codex plugin add blar@blar
+codex mcp login blar
+```
+
+The plugin brings the connector and the skills. The last command opens the browser to sign in.
+
+**Antigravity CLI**
+
+```bash
+agy plugin install https://github.com/blarApp/blar-skills
+```
+
+The plugin brings the connector and the skills. Run `/plugin` inside `agy`, expand **blar** under
+Installed and choose **Sign in**.
+
+**Other agents (Cursor, GitHub Copilot and more)**
 
 ```bash
 npx skills add blarApp/blar-skills
@@ -54,7 +74,7 @@ This installs only the skills. Add the Blar MCP server to your agent as a remote
 Reading is granted by default. Editing documentation, reading or editing features, and changing the
 activation setup (pipelines, events, milestones and messages) are separate permissions, approved on
 Blar's consent screen when you connect. Features and the activation setup also require a Blar admin
-account. Changes to milestones and boards stay in draft until you tell Claude to publish them.
+account. Changes to milestones and boards stay in draft until you tell the assistant to publish them.
 
 ## Try
 
