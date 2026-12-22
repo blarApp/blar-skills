@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "blar": {
+      "serverUrl": "https://api.blar.io/api/mcp"
+    }
+  }
+}

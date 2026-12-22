@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "blar",
+  "displayName": "Blar",
+  "version": "0.8.0",
+  "description": "Evaluate, improve and build customer activation with Blar: agree on what counts as activated, measure your activation curves and health, read your nudge and support data, curate your documentation and features, and design and publish your activation pipelines, events, milestones and messages.",
+  "suggestedPrompts": [
+    "How is our activation going?",
+    "Why did the AI agent hand conversations to the team this month, and what should we fix?",
+    "Build a 14-day free trial pipeline that ends on the first payment."
+  ]
+}
