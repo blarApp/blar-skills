@@ -35,6 +35,8 @@ authentication. Each event carries:
 | An `event_key` listed as a pipeline's entry | Starts that pipeline for the account's contacts | `setup_create_pipeline`, `setup_update_pipeline` |
 | An `event_key` a milestone counts | Advances the milestone | `replace_feature_event_types`, then `setup_create_milestone` |
 | `user_id` | Credits the event to that person's checklist | Nothing |
+| The id of the user under another name | Credits the event to that person | `setup_update_event_type` (`user_id_field`) |
+| A field in `properties` that tells kinds apart (`channel`, `status`) | Counts only the records with that value | `references/record-configuration.md` |
 | `account_id` only, no `user_id` | Credits the account as a whole | `setup_update_event_type` (`link_level` = `contact_company`) |
 | `contact.role` | Gives the contact that role, on any event | The value must be a role `key` from `setup_get_options` |
 | `contact.country` | Decides which country-specific pipelines, placements and features apply | Nothing |
