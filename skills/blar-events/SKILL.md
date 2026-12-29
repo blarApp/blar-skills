@@ -1,6 +1,6 @@
 ---
 name: blar-events
-description: Configures the product events Blar's activation runs on, through the Blar connector. Use when asked "which events do we receive", "set up the events", "mark the sign-up event", "this is a churn event", "make this event count", "why does nobody complete this milestone", "which events should we send", "which fields should the event carry", "how do we send the role", or in Spanish "configurar los eventos", "qué eventos tenemos", "qué campos mandamos en el evento". Covers naming and classifying events (sign-up, account-level, churn), tying them to published features so milestones can count them, and recommending the events and fields the product should send, including role, country and segment.
+description: Configures the product events Blar's activation runs on, through the Blar connector. Use when asked "which events do we receive", "set up the events", "mark the sign-up event", "this is a churn event", "make this event count", "only count the ones where…", "count online bookings apart", "which field has the user id", "start tracking this event", "why does nobody complete this milestone", "which events should we send", "which fields should the event carry", "how do we send the role", or in Spanish "configurar los eventos", "qué eventos tenemos", "qué campos mandamos en el evento", "contar solo los que…", "filtrar el evento". Covers naming and classifying events (sign-up, account-level, churn), counting only some of an event's records, saying which field holds the user or the account, tying them to published features so milestones can count them, and recommending the events and fields the product should send, including role, country and segment.
 ---
 
 # Blar events
@@ -10,7 +10,8 @@ evidence: a pipeline starts and ends on them, and a tracked milestone is met by 
 
 The product sends events to Blar. An event type the product posts appears in `list_event_types`
 the first time one arrives, or as soon as it is declared with `setup_declare_event_types`. An
-event that is switched off is not listed. Two limits follow: only what Blar receives exists, and only since
+event that is switched off is received but not stored; `list_event_types` with `switched_off` true lists
+those. Two limits follow: only what Blar receives exists, and only since
 it started arriving. Blar's own events (form answers, messages it sends, app sessions) are not
 listed and need no setup. One of Blar's own is listed: `calendar:meeting_scheduled`, a meeting
 booked on a team member's connected calendar. It counts for everyone with no feature until a
@@ -38,6 +39,15 @@ attached **and** published. Never infer it from `feature.status`.
 | `link_level` | `contact`: a person did it. `contact_company`: it happened to the account |
 | `is_registration` | A sign-up event: it creates the contact and their account |
 | `marks_account_lost` | A churn event: each occurrence closes the account's open pipelines |
+
+These appear only when set:
+
+| Field | Meaning |
+| --- | --- |
+| `filters` | Only records passing every filter are stored |
+| `user_id_field`, `account_id_field` | The field that says whose the record is. Absent: the posted `user_id` and `account_id` |
+| `unique_by_field` | Records sharing this field's value count once |
+| `view_of_event_type_id` | A filtered view: it counts the records of that event its filters accept |
 
 ## Workflow
 
@@ -96,6 +106,8 @@ and wait for a yes.
 | `link_level` = `contact_company` | It happens to the account with nobody behind it (plan paid, nightly import). Milestones counting it become account-scoped | On actions a person takes |
 | `is_registration` | The one event that means a new contact and account exist | On more than the sign-up |
 | `marks_account_lost` | The event that means the account is gone | On anything recoverable, such as a failed payment |
+| `filters`, `user_id_field`, `account_id_field`, `unique_by_field` | Not every record is the action, or the right person is not credited | Without reading `references/record-configuration.md` first |
+| `switch_on` | The pipeline needs an event listed under `switched_off` | — |
 
 ### 4. Attach each counted event to a published feature
 
@@ -121,6 +133,8 @@ Entry, exit and churn events need no feature. Only events a milestone counts do.
 | Quote sent | Milestone "Send a quote" | yes, 40 accounts | contact | Quotes | no | no | Publish the feature |
 | Customers imported | Milestone "Import your customers" | no | — | — | no | no | Developers must send it |
 ```
+
+Name the filters next to the event when it has any ("Quote sent, only `status` = `sent`").
 
 Do not publish a milestone on an event whose feature is not published. A declared event that does
 not arrive yet is fine to build on; mark it "declared, not sent yet" in the report.
@@ -151,5 +165,6 @@ Ask the user to raise it with their developers and their Blar contact. Call `sen
 | Read | When |
 | --- | --- |
 | `references/event-contract.md` | Recommending which events and fields to send, or personalizing by role, country or segment |
+| `references/record-configuration.md` | Counting only some records, counting one kind apart, choosing the user or account field, or counting a repeated record once |
 | `references/examples.md` | Before the first `setup_update_event_type` or `replace_feature_event_types` call |
 | `references/troubleshooting.md` | A call is refused, or a milestone is completed by nobody or by the wrong accounts |
